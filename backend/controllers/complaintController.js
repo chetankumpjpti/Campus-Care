@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Complaint from "../models/Complaint.js";
 import Category from "../models/Category.js";
 import StatusHistory from "../models/StatusHistory.js";
+import User from "../models/User.js";
 
 // CREATE COMPLAINT
 export const createComplaint = async (req, res) => {
@@ -234,6 +235,68 @@ export const updateComplaintStatus = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to update complaint status",
+      error: error.message
+    });
+  }
+};
+
+
+ // ASSIGN COMPLAINT TO STAFF (ADMIN)
+export const assignComplaint = async (req, res) => {
+  try {
+    const { staffId } = req.body;
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid complaint ID"
+      });
+    }
+
+    if (!mongoose.isValidObjectId(staffId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid staff ID"
+      });
+    }
+
+    const complaint = await Complaint.findById(id);
+
+    if (!complaint) {
+      return res.status(404).json({
+        success: false,
+        message: "Complaint not found"
+      });
+    }
+
+    const staff = await User.findOne({
+      _id: staffId,
+      role: "staff",
+      isActive: true
+    });
+
+    if (!staff) {
+      return res.status(404).json({
+        success: false,
+        message: "Active staff member not found"
+      });
+    }
+
+    complaint.assignedTo = staff._id;
+
+    await complaint.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Complaint assigned successfully",
+      complaint
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to assign complaint",
       error: error.message
     });
   }

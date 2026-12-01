@@ -6,7 +6,8 @@ import {
   getMyComplaints,
   getAllComplaints,
   getComplaintById,
-  updateComplaintStatus
+  updateComplaintStatus,
+  assignComplaint
 } from "../controllers/complaintController.js";
 
 import {
@@ -30,6 +31,14 @@ router.put(
   protect,
   authorizeRoles("admin"),
   updateComplaintStatus
+);
+
+// Admin: Assign complaint to staff
+router.put(
+  "/:id/assign",
+  protect,
+  authorizeRoles("admin"),
+  assignComplaint
 );
 
 // Student: Get own complaints
