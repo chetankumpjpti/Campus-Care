@@ -7,7 +7,8 @@ import {
   getAllComplaints,
   getComplaintById,
   updateComplaintStatus,
-  assignComplaint
+  assignComplaint,
+  getComplaintStatusHistory
 } from "../controllers/complaintController.js";
 
 import {
@@ -63,6 +64,14 @@ router.get(
   protect,
   getComplaintById
 );
+
+// Get Complaint Status History
+router.get(
+  "/:id/history",
+  protect,
+  getComplaintStatusHistory
+);
+
 
 export default router;
 

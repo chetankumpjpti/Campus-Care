@@ -301,3 +301,60 @@ export const assignComplaint = async (req, res) => {
     });
   }
 };
+
+// GET COMPLAINT STATUS HISTORY
+export const getComplaintStatusHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid complaint ID"
+      });
+    }
+
+    const complaint = await Complaint.findById(id);
+
+    if (!complaint) {
+      return res.status(404).json({
+        success: false,
+        message: "Complaint not found"
+      });
+    }
+
+    const isOwner =
+      complaint.submittedBy.toString() === req.user._id.toString();
+
+    const isAdmin = req.user.role === "admin";
+
+    const isAssignedStaff =
+      complaint.assignedTo?.toString() === req.user._id.toString();
+
+    if (!isOwner && !isAdmin && !isAssignedStaff) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied"
+      });
+    }
+
+    const history = await StatusHistory.find({
+      complaintId: id
+    })
+      .populate("updatedBy", "name email role")
+      .sort({ createdAt: 1 });
+
+    return res.status(200).json({
+      success: true,
+      count: history.length,
+      history
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch complaint status history",
+      error: error.message
+    });
+  }
+};
