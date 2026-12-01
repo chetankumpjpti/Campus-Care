@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import API from "../services/api";
 
 const Dashboard = () => {
@@ -127,8 +128,13 @@ const Dashboard = () => {
                     key={complaint._id}
                     className="border-b text-sm last:border-0"
                   >
-                    <td className="p-3 font-medium text-gray-800">
-                      {complaint.title}
+                    <td className="p-3">
+                      <Link
+                        to={`/admin/complaint/${complaint._id}`}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
+                        {complaint.title}
+                      </Link>
                     </td>
 
                     <td className="p-3 text-gray-600">

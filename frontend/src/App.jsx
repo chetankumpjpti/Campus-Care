@@ -1,9 +1,6 @@
 
 import React from "react";
-import {
-  createBrowserRouter,
-  RouterProvider
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
 
@@ -17,6 +14,8 @@ import Dashboard from "./pages/Dashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import StaffDashboard from "./pages/StaffDashboard";
 import NotFound from "./pages/NotFound";
+import SubmitComplaint from "./pages/SubmitComplaint";
+import ComplaintDetails from "./pages/ComplaintDetails";
 
 const router = createBrowserRouter([
   {
@@ -26,57 +25,69 @@ const router = createBrowserRouter([
       // Public Routes
       {
         index: true,
-        element: <Home />
+        element: <Home />,
       },
       {
         path: "login",
-        element: <Login />
+        element: <Login />,
       },
       {
         path: "register",
-        element: <Register />
+        element: <Register />,
       },
 
-      // Admin Protected Route
+      // Admin Protected Routes
       {
         element: <ProtectedRoute allowedRoles={["admin"]} />,
         children: [
           {
             path: "admin/dashboard",
-            element: <Dashboard />
-          }
-        ]
+            element: <Dashboard />,
+          },
+          {
+            path: "admin/complaint/:id",
+            element: <ComplaintDetails />,
+          },
+        ],
       },
 
-      // Student Protected Route
+      // Student Protected Routes
       {
         element: <ProtectedRoute allowedRoles={["student"]} />,
         children: [
           {
             path: "student/dashboard",
-            element: <StudentDashboard />
-          }
-        ]
+            element: <StudentDashboard />,
+          },
+          {
+            path: "student/submit-complaint",
+            element: <SubmitComplaint />,
+          },
+          {
+            path: "student/complaint/:id",
+            element: <ComplaintDetails />,
+          },
+        ],
       },
 
-      // Staff Protected Route
+      // Staff Protected Routes
       {
         element: <ProtectedRoute allowedRoles={["staff"]} />,
         children: [
           {
             path: "staff/dashboard",
-            element: <StaffDashboard />
-          }
-        ]
+            element: <StaffDashboard />,
+          },
+        ],
       },
 
       // 404 Route
       {
         path: "*",
-        element: <NotFound />
-      }
-    ]
-  }
+        element: <NotFound />,
+      },
+    ],
+  },
 ]);
 
 function App() {
