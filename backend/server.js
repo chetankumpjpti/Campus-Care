@@ -1,20 +1,24 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
+import authRoutes from "./routes/authRoutes.js";
 
 dotenv.config();
 
 const app = express();
 
-// Middleware
+// CORS
 app.use(cors({
   origin: process.env.CLIENT_URL || "http://localhost:5173"
 }));
 
+// Body Parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Routes
+app.use("/api/auth", authRoutes);
 
 // Home Route
 app.get("/", (req, res) => {
@@ -25,7 +29,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// Start Server
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
